@@ -3,7 +3,7 @@ title: "EVirt_SEB"
 slug: 
 published: 2026-10-22
 draft: false
-order: 100
+order: 200
 description: "Safe Exam Browser VM Detection Bypass Research"
 image: "images/EVirt_SEB.png"
 status: "published"

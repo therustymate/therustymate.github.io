@@ -1,0 +1,90 @@
+---
+title: "ARTXploit"
+slug: 
+published: 2026-10-08
+draft: false
+order: 300
+description: "ARTEX v0.3.14 - Pre-Auth Remote Code Execution via Fail-Open Authentication"
+image: "images/ARTXploit.png"
+status: "published"
+tags:
+  - vulnerability research
+  - exploit development
+  - remote code execution
+---
+
+# ARTXploit
+ARTEX v0.3.14 - Pre-Auth Remote Code Execution via Fail-Open Authentication
+
+
+
+Youtube: [@therustymate](https://www.youtube.com/watch?v=B8b5uQMeL4U)
+
+## Executive Summary
+By continuously sending requests to `/api/auth/status` until all PostgreSQL `max_connections` slots (100 sessions by default) are exhausted, `auth.go` in ARTEX v0.3.14 fails to establish a connection to the database. However, instead of treating the database connection failure as an error, the application incorrectly assumes that no password has been configured, resulting in a Fail-Open vulnerability in the authentication logic. It then accepts a new password and attempts to store it in the database, allowing the password initialization process to be triggered again.
+
+The exploit relies on race conditions, but the actual root cause is the Fail-Open behavior.
+
+The exploit chains this vulnerability with `/api/tools/custom/test`, ultimately achieving successful RCE (Remote Code Execution).
+
+This vulnerability was explicitly fixed in a subsequent commit. When ARTEX is built using the updated code, the exploit no longer works.
+
+This exploit is highly sensitive to timing, client-side hardware performance, and target server performance. **Due to its timing-dependent nature, successful exploitation is not guaranteed and may vary significantly depending on system resources, CPU scheduling, server load, and network conditions**.
+
+
+## Exploit Usage
+
+### Quick Usage
+```bash
+python3 artxploit.py -t TARGET
+```
+
+### Options
+```bash
+python3 artxploit.py [-h] -t TARGET [-p PASSWORD] [--timeout TIMEOUT] [--concurrency CONCURRENCY] [-r REQUESTS]
+
+  -h, --help            show this help message and exit
+  -t, --target TARGET   ARTEX AI dashboard URL
+  -p, --password PASSWORD
+                        New password to set (default: artxploit_pwned)
+  --timeout TIMEOUT     Set request timeout (default: 50)
+  --concurrency CONCURRENCY
+                        Set concurrency for thread requests (default: 10,000)
+  -r, --requests REQUESTS
+                        Set request for thread requests (default 10,000)
+```
+
+## Exploit Reproduction Environment
+| Field             | Value                                                     |
+|:------------------|:----------------------------------------------------------|
+| Hypervisor        | KVM QEMU emulator version 10.2.2 (qemu-10.2.2-1.fc44)     |
+| Guest VM          | Ubuntu 26.04.1 Live Server AMD64                          |
+|                   |                                                           |
+| Product           | ARTEX AI                                                  |
+| Version           | `v0.3.14`                                                 |
+| Commit            | `b55ceb1fdd84a813d77de09a06af83d323a81f85`                |
+|                   |                                                           |
+| Go                | go version go1.26.3 linux/amd64                           |
+| PostgreSQL        | psql (PostgreSQL) 18.6                                    |
+| npm               | 9.2.0                                                     |
+
+### Configuration
+```json
+{
+    "database": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "user": "artex",
+        "password": "artxploit",
+        "dbname": "artex",
+        "sslmode": "disable"
+    }
+}
+```
+
+
+## References
+* [https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
+* [https://github.com/Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
+* [https://github.com/Autumn-27/Norma](https://github.com/Autumn-27/Norma)
+* [https://github.com/Autumn-27/ARTEX/releases/tag/v0.3.14](https://github.com/Autumn-27/ARTEX/releases/tag/v0.3.14)
