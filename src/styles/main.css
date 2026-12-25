@@ -681,3 +681,9 @@ html {
 .pagination-info {
   @apply text-sm text-(--text-secondary) text-center mb-2;
 }
+
+@media (min-width: 1024px) {
+    #main-grid {
+        zoom: 0.9;
+    }
+}
