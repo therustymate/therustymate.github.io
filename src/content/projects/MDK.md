@@ -8,11 +8,12 @@ description: "C++ Malware Development Kit for Offensive Security"
 image: ""
 status: "developing"
 tags:
-  - adversary-simulation
-  - proof-of-concept
-  - ransomware-detection
-  - redteaming
-  - windows
+  - cplusplus
+  - header-only
+  - malware-development
+  - malware-development-kit
+  - sdk
+  - x64
 ---
 
 
