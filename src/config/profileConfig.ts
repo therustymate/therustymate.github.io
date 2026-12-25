@@ -42,7 +42,7 @@ export const profileConfig: ProfileConfig = {
 		opacity: null,
 
 		// Display visitor statistics
-		showVisitStats: false,
+		showVisitStats: true,
 	},
 
 	// 链接配置
