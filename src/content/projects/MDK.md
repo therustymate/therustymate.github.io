@@ -1,9 +1,9 @@
 ---
 title: "MDK"
 slug: 
-published: 2026-10-23
+published: 2026-12-11
 draft: false
-order: 200
+order: 400
 description: "C++ Malware Development Kit for Offensive Security"
 image: ""
 status: "developing"

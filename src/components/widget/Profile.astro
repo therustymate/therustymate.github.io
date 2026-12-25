@@ -1,3 +1,4 @@
+
 ---
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
@@ -5,92 +6,393 @@ import { profileConfig } from "@/config/profileConfig";
 import { encodeMailto, MAILTO_ONCLICK_SCRIPT } from "@/utils/email-utils";
 import { url } from "@/utils/url-utils";
 
-interface Props {
-	class?: string;
-	style?: string;
+type Props = Partial<{
+    class: string;
+    style: string;
+}>;
+
+const { style, class: className } = Astro.props;
+
+// Profile card settings from profileConfig.ts
+const card = {
+    showCover: true,
+    coverImage: "/assets/images/profile-cover.webp",
+    coverHeight: 125,
+    avatarSize: 80,
+    avatarOverlap: 42,
+    avatarBorderWidth: 4,
+    blur: 14,
+    opacity: null,
+    showVisitStats: true,
+    ...profileConfig.card,
+};
+
+// CSS variables
+const cardStyles = [
+    style,
+    `--profile-cover-height: ${card.coverHeight}px`,
+    `--profile-avatar-size: ${card.avatarSize}px`,
+    `--profile-avatar-overlap: ${card.avatarOverlap}px`,
+    `--profile-avatar-border: ${card.avatarBorderWidth}px`,
+    `--profile-blur: ${card.blur}px`,
+];
+
+// Card opacity override
+if (typeof card.opacity === "number") {
+    const opacity = Math.max(0, Math.min(1, card.opacity));
+
+    cardStyles.push(
+        `background-color: color-mix(in srgb, var(--card-bg) ${opacity * 100}%, transparent) !important`
+    );
 }
-const { style } = Astro.props;
-const className = Astro.props.class;
+
+const cardStyle = cardStyles.filter(Boolean).join(";");
+
+const rootClasses = [
+    "card-base",
+    "custom-profile",
+    className,
+];
+
+if (card.showCover) {
+    rootClasses.push("has-cover");
+}
+
+// Resolve cover URL
+let coverSrc = card.coverImage;
+
+if (coverSrc.startsWith("/")) {
+    coverSrc = url(coverSrc);
+}
+
+// Prepare social links
+const socialLinks = profileConfig.links.map(item => {
+    const showName = Boolean(
+        item.showName || profileConfig.links.length === 1
+    );
+
+    if (item.url.startsWith("mailto:")) {
+        return {
+            ...item,
+            showName,
+            href: "#",
+            encodedEmail: encodeMailto(item.url),
+            clickHandler: MAILTO_ONCLICK_SCRIPT,
+            target: undefined,
+        };
+    }
+
+    return {
+        ...item,
+        showName,
+        href: item.url,
+        encodedEmail: undefined,
+        clickHandler: undefined,
+        target: "_blank",
+    };
+});
 ---
 
-<div class:list={["card-base", "p-3", className]} style={style}>
-  <a
-    aria-label="Go to About Page"
-    href={url("/about/")}
-    class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
-       max-w-48 lg:max-w-none overflow-hidden rounded-xl active:scale-95"
-  >
-    <div
-      class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-        w-full h-full z-50 flex items-center justify-center"
-    >
-      <Icon
-        name="fa7-regular:address-card"
-        class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl"
-      />
-    </div>
-    <ImageWrapper
-      src={profileConfig.avatar || ""}
-      alt="Profile Image of the Author"
-      class="profile-avatar-image mx-auto lg:w-full h-full lg:mt-0"
-      loading="eager"
-      fetchpriority="high"
-      widths={[350]}
-      sizes="350px"
-    />
-  </a>
-  <div class="px-2">
-    <div
-      class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition"
-    >
-      {profileConfig.name}
-    </div>
-    <div
-      class="h-1 w-5 bg-(--primary) mx-auto rounded-full mb-2 transition"
-    >
-    </div>
-    <div class="text-center text-neutral-400 mb-2.5 transition">
-      {profileConfig.bio}
-    </div>
-        <div class="flex flex-wrap gap-2 justify-center mb-1">
-            {profileConfig.links.length > 1 && profileConfig.links.map(item =>
-                    {
-                    const showName = item.showName;
-                    const className = showName 
-                        ? "btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95" 
-                        : "btn-regular rounded-lg h-10 w-10 active:scale-90";
+<div class:list={rootClasses} style={cardStyle}>
 
-                    if (item.url.startsWith("mailto:")) {
-                        const encodedEmail = encodeMailto(item.url);
-                        return <a rel="me" aria-label={item.name} href="#" data-encoded-email={encodedEmail} onclick={MAILTO_ONCLICK_SCRIPT},
-                                    class={className}>
-                            <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                            {showName && item.name}
-                        </a>
-                    } else {
-                        return <a rel="me" aria-label={item.name} href={item.url} target="_blank" class={className}>
-                            <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                            {showName && item.name}
-                        </a>
-                    }
-                    }
-            )}
-            {profileConfig.links.length == 1 && (function(item){
-                if (item.url.startsWith("mailto:")) {
-                        const encodedEmail = encodeMailto(item.url);
-                        return <a rel="me" aria-label={item.name} href="#" data-encoded-email={encodedEmail} onclick={MAILTO_ONCLICK_SCRIPT},
-                                    class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
-                            <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                            {item.name}
-                        </a>
-                    } else {
-                        return <a rel="me" aria-label={item.name} href={item.url} target="_blank"
-                                            class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
-                                <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                                {item.name}
-                            </a>
-                    }
-            })(profileConfig.links[0])}
+    <!-- Profile cover -->
+    {card.showCover && (
+        <div class="profile-cover">
+            <ImageWrapper
+                src={card.coverImage}
+                alt=""
+                class="w-full h-full"
+                loading="eager"
+                fadeIn={false}
+                showOverlay={false}
+            />
         </div>
-  </div>
+    )}
+
+    <!-- Avatar -->
+    <a
+        class="profile-avatar"
+        href={url("/about/")}
+        aria-label="Go to About Page"
+    >
+        <ImageWrapper
+            src={profileConfig.avatar || ""}
+            alt="Profile Image of the Author"
+            class="w-full h-full"
+            loading="eager"
+            fetchpriority="high"
+            widths={[
+                card.avatarSize,
+                card.avatarSize * 2
+            ]}
+            sizes={`${card.avatarSize}px`}
+        />
+    </a>
+
+    <div class="profile-details">
+
+        <!-- Name -->
+        <div class="profile-name">
+            {profileConfig.name}
+        </div>
+
+        <!-- Bio -->
+        {profileConfig.bio && (
+            <div class="profile-bio">
+                {profileConfig.bio}
+            </div>
+        )}
+
+        <!-- Social links -->
+        <div class="profile-socials">
+            {socialLinks.map(item => (
+                <a
+                    class:list={[
+                        "social-link",
+                        item.showName && "social-link-named"
+                    ]}
+                    href={item.href}
+                    target={item.target}
+                    rel="me noopener noreferrer"
+                    aria-label={item.name}
+                    title={item.name}
+                    data-encoded-email={item.encodedEmail}
+                    onclick={item.clickHandler}
+                >
+                    <Icon name={item.icon} />
+                    {item.showName && (
+                        <span>{item.name}</span>
+                    )}
+                </a>
+            ))}
+        </div>
+
+        <!-- Visitor statistics -->
+        {card.showVisitStats && (
+            <div class="profile-stats">
+
+                <div class="profile-stat">
+                    <div class="stat-label">
+                        <Icon name="material-symbols:group-outline" />
+                        <span>Visitors</span>
+                    </div>
+
+                    <strong data-umami-stat="visitors">
+                        —
+                    </strong>
+                </div>
+
+                <div class="profile-stat">
+                    <div class="stat-label">
+                        <Icon name="material-symbols:visibility-outline-rounded" />
+                        <span>Page Views</span>
+                    </div>
+
+                    <strong data-umami-stat="pageviews">
+                        —
+                    </strong>
+                </div>
+
+            </div>
+        )}
+
+    </div>
 </div>
+
+<style>
+    .custom-profile {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        text-align: center;
+
+        backdrop-filter: blur(var(--profile-blur));
+        -webkit-backdrop-filter: blur(var(--profile-blur));
+    }
+
+    /* Cover image */
+    .profile-cover {
+        height: var(--profile-cover-height);
+        overflow: hidden;
+    }
+
+    .profile-cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    /* Circular avatar */
+    .profile-avatar {
+        position: relative;
+        z-index: 2;
+        display: block;
+
+        width: var(--profile-avatar-size);
+        height: var(--profile-avatar-size);
+
+        box-sizing: border-box;
+        margin: 12px auto 0;
+
+        border: var(--profile-avatar-border)
+            solid var(--card-bg);
+
+        border-radius: 50%;
+        overflow: hidden;
+
+        box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+        transition: transform 0.2s ease;
+    }
+
+    .has-cover .profile-avatar {
+        margin-top: calc(
+            0px - var(--profile-avatar-overlap)
+        );
+    }
+
+    .profile-avatar :global(picture),
+    .profile-avatar :global(img) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-avatar:hover {
+        transform: translateY(-3px);
+    }
+
+    /* Profile information */
+    .profile-details {
+        padding: 10px 12px 14px;
+    }
+
+    .profile-name {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--text-color, inherit);
+    }
+
+    .profile-bio {
+        margin-top: 5px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--content-meta, inherit);
+        opacity: 0.8;
+        overflow-wrap: anywhere;
+    }
+
+    /* Social icons */
+    .profile-socials {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 34px;
+        height: 34px;
+
+        border-radius: 8px;
+        color: var(--text-color, inherit);
+        background: transparent;
+
+        transition:
+            color 0.2s ease,
+            background 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .social-link :global(svg) {
+        width: 19px;
+        height: 19px;
+    }
+
+    .social-link-named {
+        width: auto;
+        padding: 0 8px;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .social-link:hover {
+        color: var(--primary);
+        background: rgb(128 128 128 / 12%);
+        transform: translateY(-2px);
+    }
+
+    /* Statistics */
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .profile-stat {
+        padding: 10px 4px;
+        border: 1px solid rgb(128 128 128 / 35%);
+        border-radius: 12px;
+
+        background: rgb(128 128 128 / 6%);
+
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 12%);
+
+        transition: background 0.2s ease;
+    }
+
+    .profile-stat:hover {
+        background: rgb(128 128 128 / 14%);
+    }
+
+    .stat-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .stat-label :global(svg) {
+        width: 15px;
+        height: 15px;
+        color: var(--primary);
+    }
+
+    .profile-stat strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 15px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Accessibility */
+    .profile-avatar:focus-visible,
+    .social-link:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .profile-avatar,
+        .social-link,
+        .profile-stat {
+            transition: none;
+        }
+    }
+</style>
