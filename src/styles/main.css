@@ -683,7 +683,7 @@ html {
 }
 
 @media (min-width: 1024px) {
-    #main-grid {
+    #main-grid, #navbar {
         zoom: 0.9;
     }
 }
