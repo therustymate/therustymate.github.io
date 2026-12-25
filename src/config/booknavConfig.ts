@@ -33,44 +33,26 @@ export const booknavConfig: BooknavGroup[] = [
 		items: [
 			{
 				title: "GitHub",
-				url: "https://github.com",
-				desc: "",
+				url: "https://github.com/therustymate",
+				desc: "therustymate",
 				// icon 字段可以使用 astro-icon 图标库的图标名称
 				// 也可以使用图片 URL 和本地图片路径
 				// 不填则会通过接口自动获取目标站点的 favicon 图标（需要在上面配置）
 				icon: "fa7-brands:github",
 				weight: 10,
 			},
-			{
-				title: "Cloudflare",
-				url: "https://cloudflare.com",
-				desc: "",
-				weight: 6,
+      		{
+				title: "Youtube",
+				url: "https://www.youtube.com/@therustymate",
+				desc: "@therustymate",
+				weight: 10,
 			},
 			{
 				title: "TryHackMe",
-				url: "https://tryhackme.com",
-				desc: "",
-				weight: 6,
-			},
-      {
-				title: "Binary Ninja",
-				url: "https://binary.ninja",
-				desc: "",
-				weight: 6,
-			},
-      {
-				title: "UnknownCheats",
-				url: "https://www.unknowncheats.me/forum/index.php",
-				desc: "",
-				weight: 6,
-			},
-      {
-				title: "WhatsApp",
-				url: "https://whatsapp.com/",
-				desc: "",
-				weight: 6,
-			},
+				url: "https://tryhackme.com/p/therustymate",
+				desc: "therustymate",
+				weight: 10,
+			}
 		],
 	},
 	{
@@ -81,32 +63,41 @@ export const booknavConfig: BooknavGroup[] = [
 		weight: 80,
 		items: [
 			{
+				title: "ProcMonParser",
+				url: "https://therustymate.com/ProcMonParser",
+				desc: "ProcMon XML Viewer",
+				weight: 10,
+			},
+			{
+				title: "SQLite3Parser",
+				url: "https://therustymate.com/SQLite3Parser",
+				desc: "SQLite3 Viewer",
+				weight: 10,
+			},
+		],
+	},
+	{
+		id: "externaltools",
+		name: "External Tools",
+		icon: "material-symbols:build-outline-rounded",
+		desc: "",
+		weight: 80,
+		items: [
+      		{
+				title: "bb viewer",
+				url: "https://cristeigabriela.github.io/bb-viewer/#/?ds=phnt&arch=amd64&mode=user",
+				desc: "",
+				weight: 10,
+			},
+			{
 				title: "NtDoc",
 				url: "https://ntdoc.m417z.com/",
 				desc: "",
 				weight: 10,
 			},
-      {
-				title: "CyberChef",
-				url: "https://toolbox.itsec.tamu.edu/",
-				desc: "",
-				weight: 10,
-			},
-      {
-				title: "Compiler Explorer",
-				url: "https://godbolt.org/",
-				desc: "",
-				weight: 10,
-			},
-      {
-				title: "Vx Underground",
-				url: "https://vx-underground.org/",
-				desc: "",
-				weight: 10,
-			},
-      {
-				title: "ArgFuscator",
-				url: "https://argfuscator.net/",
+      		{
+				title: "Winbindex",
+				url: "https://winbindex.m417z.com/",
 				desc: "",
 				weight: 10,
 			},
@@ -126,14 +117,14 @@ export const booknavConfig: BooknavGroup[] = [
 				icon: "",
 				weight: 10,
 			},
-      {
+      		{
 				title: "Red Team Notes",
 				url: "https://www.ired.team/",
 				desc: "",
 				icon: "",
 				weight: 10,
 			},
-      {
+      		{
 				title: "레드팀 플레이북",
 				url: "https://www.xn--hy1b43d247a.com/",
 				desc: "",

@@ -3,7 +3,7 @@ title: "ARTXploit"
 slug: 
 published: 2026-10-08
 draft: false
-order: 300
+order: 400
 description: "ARTEX v0.3.14 - Pre-Auth Remote Code Execution via Fail-Open Authentication"
 image: "images/ARTXploit.png"
 status: "published"

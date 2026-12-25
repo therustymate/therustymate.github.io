@@ -58,7 +58,6 @@ export const siteConfig: SiteConfig = {
 	keywords: [
 		"therustymate",
 		"Offensive Security Researcher",
-		"OSINT",
 		"Cybersecurity",
 		"Infosec",
 	],
@@ -75,7 +74,7 @@ export const siteConfig: SiteConfig = {
 	// 页面整体宽度（单位：rem）
 	// 数值越大可以让页面内容区域更宽
 	// 在使用单侧栏边栏时，建议调低一些宽度以获得更好的视觉效果。
-	pageWidth: 100,
+	pageWidth: 180,
 
 	// 网站Card样式配置
 	card: {
@@ -120,7 +119,7 @@ export const siteConfig: SiteConfig = {
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
 		// 导航菜单对齐方式，left：左对齐，center：居中
-		menuAlign: "center",
+		menuAlign: "left",
 		// 导航栏图标和标题是否跟随主题色
 		followTheme: false,
 		// 导航栏模式navbarMode：
@@ -164,7 +163,7 @@ export const siteConfig: SiteConfig = {
 		mobileDefaultMode: "grid",
 		// 列表模式下封面图显示在哪一侧："right" 右侧，"left" 左侧
 		// 网格模式的封面固定在卡片顶部，不受此项影响
-		coverPosition: "right",
+		coverPosition: "left",
 		// 文章简介显示行数，设为 0 则不截断
 		descriptionLines: 2,
 		// 文章卡片底部统计和发布日期是否显示图标
@@ -218,7 +217,7 @@ export const siteConfig: SiteConfig = {
 	// 分页配置
 	pagination: {
 		// 每页显示的文章数量
-		postsPerPage: 10,
+		postsPerPage: 4,
 	},
 
 	// ── 文章内容页配置 ──────────────────────────────────
